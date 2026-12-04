@@ -20,6 +20,9 @@ namespace BibliotecaV2.Application.Services
 
         public bool CambiarRol(string nombre, Rol nuevoRol)
         {
+            if (nuevoRol is not (Rol.Bibliotecario or Rol.Admin))
+                throw new ArgumentOutOfRangeException(nameof(nuevoRol));
+
             var usuarios = _repo.ObtenerTodos();
             var usuario = usuarios.FirstOrDefault(u => u.Nombre.ToLower() == nombre.ToLower());
 

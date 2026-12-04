@@ -1,91 +1,73 @@
-# Guía de Persistencia con MySQL (`biblioteca_v2`)
+# Persistencia MySQL de BibliotecaV2
 
-Este documento detalla la estructura de la base de datos MySQL, los pasos de configuración y los archivos creados/modificados para migrar la persistencia desde archivos JSON locales hacia MySQL manteniendo intactas las capas `Core`, `Application` y `UI`.
+## Preparar la base de datos
 
----
-
-## 1. Estructura de la Base de Datos (Esquema SQL)
-
-Asegúrate de que las tablas creadas en tu servidor MySQL coincidan con esta definición de columnas y tipos:
+Crea el esquema en MySQL antes de abrir la aplicación.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS biblioteca_v2
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE biblioteca_v2;
-
-CREATE TABLE IF NOT EXISTS libros (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    titulo VARCHAR(255) NOT NULL,
-    autor VARCHAR(255) NOT NULL,
-    unidades INT NOT NULL DEFAULT 0,
-    fecha_ingreso DATETIME NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS usuarios (
-    nombre VARCHAR(100) PRIMARY KEY,
-    password_hash VARCHAR(255) NOT NULL,
-    rol INT NOT NULL DEFAULT 0,
-    fecha_registro DATETIME NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS prestamos (
-    id CHAR(36) PRIMARY KEY,
-    libro_id INT NOT NULL,
-    usuario_nombre VARCHAR(100) NOT NULL,
-    fecha_prestamo DATETIME NOT NULL,
-    fecha_limite DATETIME NOT NULL,
-    fecha_devolucion DATETIME NULL,
-    estado INT NOT NULL DEFAULT 0,
-    CONSTRAINT fk_prestamo_libro FOREIGN KEY (libro_id) REFERENCES libros(id),
-    CONSTRAINT fk_prestamo_usuario FOREIGN KEY (usuario_nombre) REFERENCES usuarios(nombre)
-);
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 ```
 
-### Correspondencia entre Entidades C# y Tablas MySQL
+WPF se conecta al primer intento de iniciar sesión. La cuenta MySQL debe poder consultar, crear y modificar tablas e índices en el esquema configurado, además de leer y guardar los datos de la aplicación. Las tablas de la biblioteca usan InnoDB.
 
-| Entidad (`Core/Entities`) | Tabla MySQL | Mapeo de Propiedades a Columnas |
-| :--- | :--- | :--- |
-| `Libro` | `libros` | `Id` -> `id` (`INT`), `Titulo` -> `titulo` (`VARCHAR`), `Autor` -> `autor` (`VARCHAR`), `Unidades` -> `unidades` (`INT`), `FechaIngreso` -> `fecha_ingreso` (`DATETIME`) |
-| `Usuario` | `usuarios` | `Nombre` -> `nombre` (`VARCHAR PK`), `PasswordHash` -> `password_hash` (`VARCHAR`), `Rol` -> `rol` (`INT` enum), `FechaRegistro` -> `fecha_registro` (`DATETIME`) |
-| `Prestamo` | `prestamos` | `Id` -> `id` (`CHAR(36)` Guid), `LibroId` -> `libro_id` (`INT FK`), `UsuarioNombre` -> `usuario_nombre` (`VARCHAR FK`), `FechaPrestamo` -> `fecha_prestamo` (`DATETIME`), `FechaLimite` -> `fecha_limite` (`DATETIME`), `FechaDevolucion` -> `fecha_devolucion` (`DATETIME NULL`), `Estado` -> `estado` (`INT` enum) |
+| Variable de entorno | Uso |
+| --- | --- |
+| `BIBLIOTECA_DB_PASS` | Contraseña para la configuración local `localhost:3306`, esquema `biblioteca_v2` y usuario `root`. |
+| `BIBLIOTECA_DB_CONN` | Sobrescribe los valores de conexión. Acepta los campos `Server`, `Port`, `Database`, `User` y `Password`. |
+| `BIBLIOTECA_ADMIN_USUARIO` y `BIBLIOTECA_ADMIN_PASSWORD` | Crean el administrador inicial si el esquema aún carece de una cuenta con ese rol. La contraseña debe tener al menos ocho caracteres y un máximo de 72 bytes UTF-8. |
 
----
+Configura otra cuenta de MySQL con estos comandos de PowerShell 7.2 o superior.
 
-## 2. Configuración de la Cadena de Conexión
-
-En `Program.cs`, el sistema busca primero la variable de entorno `BIBLIOTECA_DB_CONN`. Si no está definida, utiliza la cadena local por defecto:
-
-```csharp
-string connectionString = Environment.GetEnvironmentVariable("BIBLIOTECA_DB_CONN")
-    ?? "Server=localhost;Port=3306;Database=biblioteca_v2;User=root;Password=;";
-```
-
-### Cómo configurar tu contraseña en PowerShell (Recomendado para no subir credenciales a Git):
 ```powershell
-$env:BIBLIOTECA_DB_CONN = "Server=localhost;Port=3306;Database=biblioteca_v2;User=root;Password=TU_PASSWORD;"
-dotnet run
+$env:BIBLIOTECA_DB_PASS = Read-Host -MaskInput 'Contraseña de MySQL'
+$env:BIBLIOTECA_DB_CONN = 'Server=localhost;Port=3306;Database=biblioteca_v2;User=biblioteca;'
+dotnet run --project .\src\Biblioteca.Wpf\Biblioteca.Wpf.csproj
 ```
 
----
+La aplicación verifica el hash BCrypt de las cuentas de personal. Los códigos históricos de `usuarios.rol` siguen siendo `1` para bibliotecario y `2` para administrador. Los registros con `rol = 0` se conservan con sus préstamos asociados y carecen de acceso hasta recibir un rol de personal.
 
-## 3. Archivos Creados y Modificados
+## Tablas y datos existentes
 
-### Archivos Nuevos (`Infrastructure/Repositories/`)
-1. **`Infrastructure/Repositories/MySqlLibroRepository.cs`**:
-   - Implementa `ILibroRepository`.
-   - Realiza consultas parametrizadas (`SELECT`) y persistencia transaccional con `INSERT ... ON DUPLICATE KEY UPDATE` sobre la tabla `libros`.
-2. **`Infrastructure/Repositories/MySqlUsuarioRepository.cs`**:
-   - Implementa `IUsuarioRepository`.
-   - Soporta búsqueda insensible a mayúsculas/minúsculas (`LOWER(nombre) = LOWER(@nombre)`) y actualización de roles/contraseñas mediante transacciones en la tabla `usuarios`.
-3. **`Infrastructure/Repositories/MySqlPrestamoRepository.cs`**:
-   - Implementa `IPrestamoRepository`.
-   - Convierte `Guid` a `CHAR(36)`, maneja `FechaDevolucion` anulable (`DBNull.Value`) y sincroniza el estado del préstamo en la tabla `prestamos`.
+[MySqlPosSchema.cs](../src/Infrastructure/Data/MySqlPosSchema.cs) prepara las tablas base `libros`, `usuarios` y `prestamos` si faltan. Conserva sus filas y relaciones, incluida la referencia histórica de `prestamos.usuario_nombre` a `usuarios.nombre`.
 
-### Archivos Modificados
-1. **`BibliotecaV1.csproj`**:
-   - Se incorporó la referencia al paquete `MySqlConnector` (`Version="3.0.0"`).
-2. **`Program.cs`**:
-   - Se reemplazaron `JsonLibroRepository`, `JsonUsuarioRepository` y `JsonPrestamoRepository` por sus equivalentes `MySqlLibroRepository`, `MySqlUsuarioRepository` y `MySqlPrestamoRepository`.
-   - Se movió la ejecución de `LibroSeeder` y `UsuarioSeeder` dentro del bloque `try-catch` global para capturar de forma controlada cualquier fallo de conexión con el servidor MySQL al iniciar la aplicación.
+El [inicializador MySQL](../src/Infrastructure/Data/MySqlPosSchema.cs) también prepara cinco tablas del POS.
+
+| Tabla | Datos |
+| --- | --- |
+| `libros_pos` | ISBN y precios de venta y préstamo, asociados a `libros.id`. El inventario común se guarda en `libros.unidades`. |
+| `lectores_pos` | Documento y nombre del lector. |
+| `prestamos_pos` | Identificación del lector, tarifa, medio de pago y multa, asociados al préstamo de la tabla base. |
+| `comprobantes_pos` | Identificador, concepto, fecha, total, medio de pago, referencia, operador y detalle. |
+| `lineas_venta_pos` | Libros, cantidades y precios unitarios asociados al comprobante de venta. |
+
+El [script de 50 libros](../src/Infrastructure/Data/seed_libros.sql) se puede usar como catálogo de ejemplo después del primer arranque en una base de demostración. Su cláusula de actualización también escribe las existencias para los IDs que ya existan.
+
+## Operaciones de caja
+
+Una transacción registra cada venta, préstamo o devolución junto con su comprobante y la actualización del inventario. Las ventas guardan el precio unitario de cada línea y los préstamos su tarifa. Las devoluciones calculan la multa desde el vencimiento y dejan registrada la fecha de devolución.
+
+Las operaciones en efectivo se registran con la referencia vacía. Para tarjeta, Addi, Sistecrédito y transferencia se requiere la referencia de un pago ya aprobado. La combinación de medio de pago y referencia es única, así que reutilizarla rechaza la operación. Si una instalación anterior ya contiene duplicados, la inicialización avisa para que se revise ese historial.
+
+## Pruebas de integración
+
+Crea un esquema vacío y desechable con prefijo `biblioteca_test_` en `localhost`, `127.0.0.1` o `::1`.
+
+```sql
+CREATE DATABASE biblioteca_test_local
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+```
+
+Configura una cadena de conexión de pruebas y ejecuta la solución desde la raíz.
+
+```powershell
+$testPassword = Read-Host -MaskInput 'Contraseña de MySQL de pruebas'
+$env:BIBLIOTECA_TEST_MYSQL = "Server=localhost;Port=3306;Database=biblioteca_test_local;User=root;Password=$testPassword;"
+dotnet test .\BibliotecaV1.sln -m:1
+Remove-Item Env:BIBLIOTECA_TEST_MYSQL
+Remove-Variable testPassword
+```
+
+La suite omite la integración si `BIBLIOTECA_TEST_MYSQL` está vacía. Las pruebas de integración preparan sus tablas y escriben datos en el esquema indicado. El comando también ejecuta las pruebas unitarias.

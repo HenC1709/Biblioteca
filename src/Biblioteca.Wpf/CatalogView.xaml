@@ -1,0 +1,205 @@
+<UserControl x:Class="BibliotecaV2.Wpf.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI" Foreground="#202C24" Language="es-CO">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Pino" Color="#244737" />
+        <SolidColorBrush x:Key="TintaSuave" Color="#526252" />
+        <SolidColorBrush x:Key="Papel" Color="#FFFDF8" />
+        <SolidColorBrush x:Key="Borde" Color="#D9DED1" />
+
+        <Style x:Key="Accion" TargetType="Button">
+            <Setter Property="Background" Value="#E7EDE1" />
+            <Setter Property="Foreground" Value="#202C24" />
+            <Setter Property="BorderBrush" Value="#9FAB9D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.84" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="#628163" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccionPrincipal" TargetType="Button" BasedOn="{StaticResource Accion}">
+            <Setter Property="Background" Value="{StaticResource Pino}" />
+            <Setter Property="Foreground" Value="#FFFDF8" />
+            <Setter Property="BorderBrush" Value="{StaticResource Pino}" />
+        </Style>
+
+        <Style x:Key="Campo" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource Papel}" />
+            <Setter Property="BorderBrush" Value="#839480" />
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style x:Key="Etiqueta" TargetType="Label">
+            <Setter Property="Foreground" Value="#202C24" />
+            <Setter Property="Padding" Value="0,0,0,4" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="EncabezadoColumna" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#E8EDE2" />
+            <Setter Property="Foreground" Value="#202C24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="Height" Value="38" />
+        </Style>
+
+        <Style x:Key="TextoCelda" TargetType="TextBlock">
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="13,13,13,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel LastChildFill="True">
+            <Button x:Name="NuevoLibro" DockPanel.Dock="Right" Content="Nuevo libro"
+                    Style="{StaticResource AccionPrincipal}" VerticalAlignment="Center" Click="NuevoLibro_Click" />
+            <TextBlock Text="Catálogo" FontFamily="Georgia" FontSize="31" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,14,0,14" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Width="260">
+                <Label Content="Buscar por título, autor o ISBN" Target="{Binding ElementName=Busqueda}"
+                       Style="{StaticResource Etiqueta}" Margin="0" />
+                <TextBox x:Name="Busqueda" Style="{StaticResource Campo}" TextChanged="Busqueda_TextChanged" />
+            </StackPanel>
+            <TextBlock x:Name="Conteo" DockPanel.Dock="Right" Foreground="{StaticResource TintaSuave}"
+                       VerticalAlignment="Bottom" Margin="12,0,0,8" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="222" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{StaticResource Papel}" BorderBrush="{StaticResource Borde}"
+                    BorderThickness="1" CornerRadius="8" Padding="3">
+                <Grid>
+                    <DataGrid x:Name="Libros" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                              EnableRowVirtualization="True" CanUserAddRows="False" CanUserResizeRows="False"
+                              RowHeight="39" SelectionMode="Single" GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E4E9DF" RowBackground="{StaticResource Papel}"
+                              Background="{StaticResource Papel}" AlternatingRowBackground="#F4F6F0" AlternationCount="2"
+                              BorderThickness="0" ColumnHeaderStyle="{StaticResource EncabezadoColumna}"
+                              SelectionChanged="Libros_SelectionChanged" AutomationProperties.Name="Libros del catálogo">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Título" Binding="{Binding Titulo}" Width="2*" MinWidth="220"
+                                                ElementStyle="{StaticResource TextoCelda}" />
+                            <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="*" MinWidth="150"
+                                                ElementStyle="{StaticResource TextoCelda}" />
+                            <DataGridTextColumn Header="Stock" Binding="{Binding Unidades}" Width="57"
+                                                ElementStyle="{StaticResource TextoCelda}" />
+                            <DataGridTextColumn Header="Venta COP" Width="105"
+                                                Binding="{Binding PrecioVenta, StringFormat=N2, ConverterCulture=es-CO}"
+                                                ElementStyle="{StaticResource TextoCelda}" />
+                            <DataGridTextColumn Header="Préstamo COP" Width="108"
+                                                Binding="{Binding PrecioPrestamo, StringFormat=N2, ConverterCulture=es-CO}"
+                                                ElementStyle="{StaticResource TextoCelda}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="SinResultados" Margin="12,55,12,12" Visibility="Collapsed"
+                               Foreground="{StaticResource TintaSuave}" TextAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Background="{StaticResource Papel}" BorderBrush="{StaticResource Borde}"
+                    BorderThickness="1" CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="14">
+                        <StackPanel x:Name="Ficha">
+                            <TextBlock x:Name="TituloSeleccionado" Text="Selecciona un libro"
+                                       FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="AutorSeleccionado" Margin="0,4,0,0" Foreground="{StaticResource TintaSuave}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock x:Name="IsbnSeleccionado" Margin="0,4,0,0" Foreground="{StaticResource TintaSuave}" />
+                            <Border x:Name="MarcoPortada" Background="#EEF1E9" CornerRadius="6"
+                                    Height="176" Margin="0,14,0,8" Visibility="Collapsed">
+                                <Grid>
+                                    <Image x:Name="Portada" Stretch="Uniform" Margin="6"
+                                           AutomationProperties.Name="Portada del libro seleccionado" />
+                                    <TextBlock x:Name="EstadoPortada" Foreground="{StaticResource TintaSuave}"
+                                               Margin="12" TextAlignment="Center" TextWrapping="Wrap"
+                                               VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                </Grid>
+                            </Border>
+                            <Button x:Name="CargarPortada" Content="Consultar portada" Style="{StaticResource Accion}"
+                                    Visibility="Collapsed" Margin="0,0,0,8" Click="CargarPortada_Click" />
+                            <TextBlock x:Name="FuentePortada" Text="Portada de Open Library" Visibility="Collapsed"
+                                       FontSize="11" Foreground="{StaticResource TintaSuave}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8" />
+                            <Button x:Name="EditarLibro" Content="Editar libro" Style="{StaticResource Accion}"
+                                    Visibility="Collapsed" Click="EditarLibro_Click" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="Editor" Visibility="Collapsed">
+                            <TextBlock x:Name="TituloEditor" FontSize="17" FontWeight="SemiBold" />
+                            <Label Content="Título" Target="{Binding ElementName=CampoTitulo}" Style="{StaticResource Etiqueta}" />
+                            <TextBox x:Name="CampoTitulo" Style="{StaticResource Campo}" MaxLength="255" />
+                            <Label Content="Autor" Target="{Binding ElementName=CampoAutor}" Style="{StaticResource Etiqueta}" />
+                            <TextBox x:Name="CampoAutor" Style="{StaticResource Campo}" MaxLength="255" />
+                            <Label Content="ISBN (opcional)" Target="{Binding ElementName=CampoIsbn}" Style="{StaticResource Etiqueta}" />
+                            <TextBox x:Name="CampoIsbn" Style="{StaticResource Campo}" MaxLength="25" />
+                            <Label Content="Venta (COP)" Target="{Binding ElementName=CampoVenta}" Style="{StaticResource Etiqueta}" />
+                            <TextBox x:Name="CampoVenta" Style="{StaticResource Campo}" MaxLength="20" />
+                            <Label Content="Préstamo (COP)" Target="{Binding ElementName=CampoPrestamo}" Style="{StaticResource Etiqueta}" />
+                            <TextBox x:Name="CampoPrestamo" Style="{StaticResource Campo}" MaxLength="20" />
+                            <StackPanel x:Name="EditorStock">
+                                <Label Content="Stock inicial" Target="{Binding ElementName=CampoStock}" Style="{StaticResource Etiqueta}" />
+                                <TextBox x:Name="CampoStock" Style="{StaticResource Campo}" MaxLength="10" />
+                            </StackPanel>
+                            <TextBlock x:Name="EstadoEditor" Margin="0,9,0,0" TextWrapping="Wrap" Foreground="#973A2E"
+                                       AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                            <UniformGrid Columns="2" Margin="0,14,0,0">
+                                <Button Content="Cancelar" Style="{StaticResource Accion}" Margin="0,0,4,0"
+                                        Click="CancelarEdicion_Click" />
+                                <Button Content="Guardar" Style="{StaticResource AccionPrincipal}" Margin="4,0,0,0"
+                                        Click="GuardarLibro_Click" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <TextBlock x:Name="EstadoCatalogo" Grid.Row="3" Foreground="{StaticResource TintaSuave}"
+                   Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</UserControl>

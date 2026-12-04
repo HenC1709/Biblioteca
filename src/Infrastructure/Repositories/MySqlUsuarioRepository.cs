@@ -5,7 +5,7 @@ using MySqlConnector;
 
 namespace BibliotecaV2.Infrastructure.Repositories
 {
-    public class MySqlUsuarioRepository : IUsuarioRepository
+    public class MySqlUsuarioRepository : IPersonalRepository
     {
         private readonly string _connectionString;
 
@@ -80,6 +80,80 @@ namespace BibliotecaV2.Infrastructure.Repositories
             }
 
             tx.Commit();
+        }
+
+        public bool CrearAdministradorInicial(Usuario usuario)
+        {
+            using var conn = new MySqlConnection(_connectionString);
+            conn.Open();
+            using var tx = conn.BeginTransaction(System.Data.IsolationLevel.Serializable);
+            using var cmd = new MySqlCommand("SELECT nombre FROM usuarios WHERE rol = @rol LIMIT 1 FOR UPDATE", conn, tx);
+            cmd.Parameters.AddWithValue("@rol", (int)Rol.Admin);
+            if (cmd.ExecuteScalar() is not null)
+                return false;
+
+            Insertar(conn, tx, usuario);
+            tx.Commit();
+            return true;
+        }
+
+        public void AgregarPersonal(string administrador, Usuario usuario)
+        {
+            using var conn = new MySqlConnection(_connectionString);
+            conn.Open();
+            using var tx = conn.BeginTransaction();
+            ExigirAdministrador(conn, tx, administrador);
+            Insertar(conn, tx, usuario);
+            tx.Commit();
+        }
+
+        public bool CambiarRolPersonal(string administrador, string nombre, Rol rol)
+        {
+            using var conn = new MySqlConnection(_connectionString);
+            conn.Open();
+            using var tx = conn.BeginTransaction();
+            string cuentaActual = ExigirAdministrador(conn, tx, administrador);
+            using var cmd = new MySqlCommand("""
+                UPDATE usuarios
+                SET rol = @rol
+                WHERE LOWER(nombre) = LOWER(@nombre) AND nombre <> @administrador
+                """, conn, tx);
+            cmd.Parameters.AddWithValue("@rol", (int)rol);
+            cmd.Parameters.AddWithValue("@nombre", nombre);
+            cmd.Parameters.AddWithValue("@administrador", cuentaActual);
+            bool cambiado = cmd.ExecuteNonQuery() > 0;
+            tx.Commit();
+            return cambiado;
+        }
+
+        private static string ExigirAdministrador(MySqlConnection conn, MySqlTransaction tx, string administrador)
+        {
+            using var cmd = new MySqlCommand("""
+                SELECT nombre FROM usuarios WHERE LOWER(nombre) = LOWER(@nombre) AND rol = @admin FOR UPDATE
+                """, conn, tx);
+            cmd.Parameters.AddWithValue("@nombre", administrador);
+            cmd.Parameters.AddWithValue("@admin", (int)Rol.Admin);
+            return cmd.ExecuteScalar() as string ?? throw new UnauthorizedAccessException("Se requiere una cuenta de administrador.");
+        }
+
+        private static void Insertar(MySqlConnection conn, MySqlTransaction tx, Usuario usuario)
+        {
+            using var cmd = new MySqlCommand("""
+                INSERT INTO usuarios (nombre, password_hash, rol, fecha_registro) VALUES (@nombre, @hash, @rol, @fecha)
+                """, conn, tx);
+            cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
+            cmd.Parameters.AddWithValue("@hash", usuario.PasswordHash);
+            cmd.Parameters.AddWithValue("@rol", (int)usuario.Rol);
+            cmd.Parameters.AddWithValue("@fecha", usuario.FechaRegistro);
+
+            try
+            {
+                cmd.ExecuteNonQuery();
+            }
+            catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+            {
+                throw new InvalidOperationException("Ya existe una cuenta con ese usuario.", ex);
+            }
         }
     }
 }

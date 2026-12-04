@@ -1,0 +1,136 @@
+<Window x:Class="BibliotecaV2.Wpf.ComprobanteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="522" Height="678" MinWidth="430" MinHeight="425"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#F8F5ED" Foreground="#202C24" FontFamily="Segoe UI"
+        Language="es-CO" UseLayoutRounding="True"
+        FocusManager.FocusedElement="{Binding ElementName=VistaPapel}">
+    <Window.Resources>
+        <Style x:Key="Accion" TargetType="Button">
+            <Setter Property="Background" Value="#E4EBDF" />
+            <Setter Property="Foreground" Value="#244737" />
+            <Setter Property="Padding" Value="13,8" />
+            <Setter Property="MinWidth" Value="92" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" CornerRadius="6" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter RecognizesAccessKey="True" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AccionPrincipal" TargetType="Button" BasedOn="{StaticResource Accion}">
+            <Setter Property="Background" Value="#244737" />
+            <Setter Property="Foreground" Value="#FFFDF8" />
+        </Style>
+        <Style x:Key="SeparadorPapel" TargetType="Line">
+            <Setter Property="X2" Value="1" />
+            <Setter Property="Stretch" Value="Fill" />
+            <Setter Property="Stroke" Value="#96968C" />
+            <Setter Property="StrokeDashArray" Value="3,3" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Margin" Value="0,12" />
+        </Style>
+        <DataTemplate x:Key="CampoRecibo">
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="82" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Etiqueta}" FontWeight="Bold" />
+                <TextBlock Grid.Column="1" Text="{Binding Valor}" TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="22" KeyboardNavigation.TabNavigation="Cycle" Loaded="VistaCargada">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock x:Name="Encabezado" FontFamily="Georgia" FontSize="27" />
+            <TextBlock Text="Vista previa de rollo térmico · 80 mm" Foreground="#4F5C50" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#E7EBE1" BorderBrush="#D2D9CD" BorderThickness="1" CornerRadius="9">
+            <ScrollViewer x:Name="VistaPapel" Focusable="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          AutomationProperties.Name="Vista previa del comprobante térmico">
+                <Border Margin="8,18,8,20" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#23372C" BlurRadius="16" Opacity="0.2" ShadowDepth="3" />
+                    </Border.Effect>
+                    <Grid x:Name="Papel" Width="302.3622047" UseLayoutRounding="False"
+                          TextElement.FontFamily="Consolas" TextElement.FontSize="12" TextElement.Foreground="#252521">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="7" />
+                        </Grid.RowDefinitions>
+                        <Border Background="#FFFDF8" Padding="16,17,16,10">
+                            <StackPanel>
+                                <TextBlock Text="BIBLIOTECA" FontSize="22" FontWeight="Bold" TextAlignment="Center" />
+                                <TextBlock Text="Comprobante interno" TextAlignment="Center" Margin="0,2,0,0" />
+                                <Line Style="{StaticResource SeparadorPapel}" />
+                                <TextBlock x:Name="Concepto" FontWeight="Bold" FontSize="16" TextAlignment="Center" />
+                                <TextBlock x:Name="Folio" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                <ItemsControl x:Name="DatosOperacion" ItemTemplate="{StaticResource CampoRecibo}" />
+                                <Line Style="{StaticResource SeparadorPapel}" />
+                                <TextBlock x:Name="Detalle" TextWrapping="Wrap" />
+                                <Line Style="{StaticResource SeparadorPapel}" />
+                                <DockPanel Margin="0,0,0,8" LastChildFill="False">
+                                    <TextBlock x:Name="EtiquetaImporte" DockPanel.Dock="Left" VerticalAlignment="Center"
+                                               FontWeight="Bold" Margin="0,0,4,0" />
+                                    <TextBlock x:Name="Importe" DockPanel.Dock="Right" FontSize="16" FontWeight="Bold"
+                                               TextWrapping="Wrap" TextAlignment="Right" />
+                                </DockPanel>
+                                <ItemsControl x:Name="DatosPago" ItemTemplate="{StaticResource CampoRecibo}" />
+                            </StackPanel>
+                        </Border>
+                        <Rectangle Grid.Row="1">
+                            <Rectangle.Fill>
+                                <DrawingBrush TileMode="Tile" Viewbox="0,0,12,7" ViewboxUnits="Absolute"
+                                              Viewport="0,0,12,7" ViewportUnits="Absolute" Stretch="Fill">
+                                    <DrawingBrush.Drawing>
+                                        <GeometryDrawing Brush="#FFFDF8" Geometry="M0,0 L12,0 6,7 Z" />
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="EstadoExportacion" Margin="0,0,0,9" Foreground="#405244" TextWrapping="Wrap"
+                       Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+            <DockPanel LastChildFill="False">
+                <Button x:Name="GuardarTxt" DockPanel.Dock="Left" Content="Guardar _TXT"
+                        Style="{StaticResource Accion}" Click="GuardarTxt_Click" />
+                <Button x:Name="GuardarPng" DockPanel.Dock="Left" Content="Guardar _PNG" Margin="7,0,0,0"
+                        Style="{StaticResource Accion}" Click="GuardarPng_Click" />
+                <Button DockPanel.Dock="Right" Content="_Cerrar" Style="{StaticResource AccionPrincipal}"
+                        IsDefault="True" IsCancel="True" />
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+</Window>

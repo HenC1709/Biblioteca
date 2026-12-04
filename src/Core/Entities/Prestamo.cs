@@ -11,6 +11,12 @@ namespace BibliotecaV2.Core.Entities
         public DateTime FechaLimite { get; set; }
         public DateTime? FechaDevolucion { get; set; }
         public EstadoPrestamo Estado { get; set; }
+        public string? LectorDocumento { get; set; }
+        public string LectorNombre { get; set; } = "";
+        public string TituloLibro { get; set; } = "";
+        public decimal Tarifa { get; set; }
+        public MetodoPago? Metodo { get; set; }
+        public decimal Multa { get; set; }
 
         // Constructor vacío requerido por JsonSerializer
         public Prestamo() { }
