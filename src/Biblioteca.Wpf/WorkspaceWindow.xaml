@@ -1,0 +1,301 @@
+<Window x:Class="BibliotecaV2.Wpf.WorkspaceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BibliotecaV2.Wpf"
+        Title="Biblioteca" Width="1180" Height="760" MinWidth="990" MinHeight="675"
+        WindowStartupLocation="CenterScreen" Background="#F8F5ED" FontFamily="Segoe UI"
+        Language="es-CO" UseLayoutRounding="True" Loaded="VentanaCargada">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Tinta" Color="#202C24" />
+        <SolidColorBrush x:Key="Pino" Color="#244737" />
+        <SolidColorBrush x:Key="Papel" Color="#FFFDF8" />
+        <SolidColorBrush x:Key="Borde" Color="#DADFD4" />
+
+        <ControlTemplate x:Key="MarcoNavegacion" TargetType="TabControl">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Background="#FFFDF8" BorderBrush="{StaticResource Borde}" BorderThickness="1"
+                        CornerRadius="11" Padding="4" Margin="6,0" HorizontalAlignment="Stretch">
+                    <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="0" HorizontalAlignment="Left" />
+                </Border>
+                <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" Margin="0,4,0,0"
+                                  ContentSource="SelectedContent" KeyboardNavigation.DirectionalNavigation="Contained" />
+            </Grid>
+        </ControlTemplate>
+
+        <Style x:Key="Navegacion" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#4F5C50" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Pestana" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7"
+                                Margin="2,0" Padding="15,7">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pestana" Property="Background" Value="#EDF0E7" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Pino}" />
+                                <Setter TargetName="Pestana" Property="BorderBrush" Value="#CEDDCA" />
+                                <Setter TargetName="Pestana" Property="Background" Value="#E7EFE3" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Pestana" Property="BorderBrush" Value="#876333" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Accion" TargetType="Button">
+            <Setter Property="Padding" Value="15,8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{StaticResource Pino}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" CornerRadius="8" BorderBrush="Transparent"
+                                BorderThickness="1" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter RecognizesAccessKey="True" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.46" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="#A77D3F" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="Secundaria" TargetType="Button" BasedOn="{StaticResource Accion}">
+            <Setter Property="Background" Value="#E7EFE3" />
+            <Setter Property="Foreground" Value="{StaticResource Pino}" />
+        </Style>
+        <Style x:Key="Entrada" TargetType="TextBox">
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+            <Setter Property="Background" Value="{StaticResource Papel}" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Tabla" TargetType="DataGrid">
+            <Setter Property="Background" Value="{StaticResource Papel}" />
+            <Setter Property="AlternatingRowBackground" Value="#F4F6EF" />
+            <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+            <Setter Property="RowHeight" Value="37" />
+            <Setter Property="ColumnHeaderHeight" Value="35" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="None" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#E8EFE5" />
+                        <Setter Property="Foreground" Value="#2C4637" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Padding" Value="7,0" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Titulo" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Georgia" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="Foreground" Value="{StaticResource Tinta}" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel x:Name="SuperficiePrincipal" LastChildFill="True">
+        <Border DockPanel.Dock="Top" Padding="22,9" BorderBrush="#334E3E" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#172D25" Offset="0" />
+                    <GradientStop Color="#274738" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <local:BibliotecaLogo Width="38" Height="38" />
+                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontFamily="Georgia" FontSize="20" FontWeight="SemiBold"
+                               Foreground="#FFF9ED" Text="Biblioteca" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Background="#24FFFFFF" CornerRadius="8" Padding="12,7" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="NombreSesion" MaxWidth="180" TextTrimming="CharacterEllipsis" Foreground="#F0E9D8" />
+                    </Border>
+                    <Button Content="Cerrar sesión" Style="{StaticResource Secundaria}" Click="CerrarSesion_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Padding="21,6" Background="#EEEDE4" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button x:Name="BotonActualizar" DockPanel.Dock="Right" Content="Actualizar" Click="Actualizar_Click"
+                        Style="{StaticResource Secundaria}" Padding="10,4" MinHeight="26" />
+                <ProgressBar x:Name="ProgresoDatos" DockPanel.Dock="Left" Width="42" Height="3" Margin="0,0,10,0"
+                             Foreground="#567760" Background="#DDE4D9" Visibility="Collapsed" />
+                <TextBlock x:Name="EstadoGeneral" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                           Foreground="#434E45" Text="Cargando datos…" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="Pestanas" Margin="17,8,17,9" Template="{StaticResource MarcoNavegacion}"
+                    ItemContainerStyle="{StaticResource Navegacion}" SelectionChanged="Pestanas_SelectionChanged">
+            <TabItem Header="_POS">
+                <local:PosView x:Name="Pos" />
+            </TabItem>
+            <TabItem Header="_Catálogo">
+                <local:CatalogView x:Name="Catalogo" />
+            </TabItem>
+            <TabItem Header="P_réstamos">
+                <Grid Margin="13,13,13,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Préstamos" Style="{StaticResource Titulo}" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,12">
+                        <Label Content="Buscar" Target="{Binding ElementName=FiltroPrestamos}" VerticalAlignment="Center" Padding="0,4,9,4" />
+                        <TextBox x:Name="FiltroPrestamos" Width="240" MaxLength="100" Style="{StaticResource Entrada}"
+                                 AutomationProperties.Name="Buscar por lector, documento o libro" TextChanged="FiltroPrestamos_Cambio" />
+                        <ComboBox x:Name="EstadoPrestamoFiltro" Width="145" Margin="10,0,0,0" SelectedIndex="0"
+                                  VerticalContentAlignment="Center" AutomationProperties.Name="Estado de préstamo" SelectionChanged="FiltroPrestamos_Cambio">
+                            <ComboBoxItem Content="Todos los estados" />
+                            <ComboBoxItem Content="Activos" />
+                            <ComboBoxItem Content="Vencidos" />
+                            <ComboBoxItem Content="Devueltos" />
+                        </ComboBox>
+                        <TextBlock x:Name="ConteoPrestamos" Margin="13,0,0,0" VerticalAlignment="Center" Foreground="#4F5C50" />
+                    </StackPanel>
+                    <DataGrid x:Name="TablaPrestamos" Grid.Row="2" Style="{StaticResource Tabla}" SelectionChanged="PrestamoSeleccionado">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Libro" Binding="{Binding Titulo}" Width="2*" MinWidth="180" />
+                            <DataGridTextColumn Header="Lector" Binding="{Binding Lector}" Width="1.4*" MinWidth="120" />
+                            <DataGridTextColumn Header="Documento" Binding="{Binding Documento}" Width="110" />
+                            <DataGridTextColumn Header="Vence" Binding="{Binding Vence, StringFormat={}{0:dd/MM/yyyy}}" Width="94" />
+                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="111" />
+                            <DataGridTextColumn Header="Tarifa (COP)" Binding="{Binding Tarifa, StringFormat=N2}" Width="89" />
+                            <DataGridTextColumn Header="Multa (COP)" Binding="{Binding Multa, StringFormat=N2}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DockPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Button x:Name="RegistrarDevolucion" DockPanel.Dock="Right" IsEnabled="False" Content="Registrar devolución"
+                                Style="{StaticResource Accion}" Click="Devolver_Click" />
+                        <Button x:Name="GuardarDevolucion" DockPanel.Dock="Right" IsEnabled="False" Margin="0,0,8,0"
+                                Content="Comprobante de devolución" Style="{StaticResource Secundaria}" Click="GuardarDevolucion_Click" />
+                        <Button x:Name="GuardarPrestamo" DockPanel.Dock="Right" IsEnabled="False" Margin="0,0,8,0"
+                                Content="Comprobante de préstamo" Style="{StaticResource Secundaria}" Click="GuardarPrestamo_Click" />
+                        <TextBlock x:Name="EstadoDevolucion" Margin="0,0,10,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="_Ventas">
+                <Grid Margin="13,13,13,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Historial de ventas" Style="{StaticResource Titulo}" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,12">
+                        <ComboBox x:Name="FiltroPago" Width="170" Height="34" SelectedIndex="0" VerticalContentAlignment="Center"
+                                  AutomationProperties.Name="Filtrar ventas por medio de pago" SelectionChanged="FiltroPago_Cambio">
+                            <ComboBoxItem Content="Todos los pagos" />
+                            <ComboBoxItem Content="Efectivo" />
+                            <ComboBoxItem Content="Tarjeta" />
+                            <ComboBoxItem Content="Addi" />
+                            <ComboBoxItem Content="Sistecrédito" />
+                        </ComboBox>
+                        <TextBlock x:Name="ResumenVentas" Margin="13,0,0,0" VerticalAlignment="Center" Foreground="#4F5C50" />
+                    </StackPanel>
+                    <DataGrid x:Name="TablaVentas" Grid.Row="2" Style="{StaticResource Tabla}" SelectionChanged="VentaSeleccionada">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="140" />
+                            <DataGridTextColumn Header="Detalle" Binding="{Binding Detalle}" Width="2*" MinWidth="215" />
+                            <DataGridTextColumn Header="Pago" Binding="{Binding Pago}" Width="102" />
+                            <DataGridTextColumn Header="Referencia" Binding="{Binding Referencia}" Width="*" MinWidth="125" />
+                            <DataGridTextColumn Header="Cajero" Binding="{Binding Operador}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="Total (COP)" Binding="{Binding Total, StringFormat=N2}" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Button x:Name="GuardarVenta" Grid.Row="3" HorizontalAlignment="Right" Margin="0,10,0,0"
+                            IsEnabled="False" Content="Ver comprobante" Style="{StaticResource Secundaria}" Click="GuardarVenta_Click" />
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="PestanaPersonal" Header="P_ersonal" Visibility="Collapsed">
+                <Grid Margin="13,13,13,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Personal" Style="{StaticResource Titulo}" />
+                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="300" />
+                        </Grid.ColumnDefinitions>
+                        <DataGrid x:Name="TablaPersonal" Style="{StaticResource Tabla}" Margin="0,0,14,0"
+                                  SelectionChanged="PersonalSeleccionado">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Usuario" Binding="{Binding Nombre}" Width="*" MinWidth="175" />
+                                <DataGridTextColumn Header="Acceso" Binding="{Binding Acceso}" Width="125" />
+                                <DataGridTextColumn Header="Alta" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy}}" Width="94" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Column="1" Background="{StaticResource Papel}" BorderBrush="{StaticResource Borde}" BorderThickness="1"
+                                Padding="15" CornerRadius="7" VerticalAlignment="Top">
+                            <StackPanel x:Name="PersonalFormulario">
+                                <TextBlock x:Name="TituloPersonal" FontSize="18" FontWeight="SemiBold" Text="Crear cuenta" />
+                                <Label Content="Usuario" Padding="0,8,0,3" Target="{Binding ElementName=NombrePersonal}" />
+                                <TextBox x:Name="NombrePersonal" Style="{StaticResource Entrada}" MaxLength="100" />
+                                <StackPanel x:Name="CamposContrasena">
+                                    <Label Content="Contraseña" Padding="0,8,0,3" Target="{Binding ElementName=ContrasenaPersonal}" />
+                                    <PasswordBox x:Name="ContrasenaPersonal" BorderBrush="{StaticResource Borde}" Height="34" Padding="9,6" />
+                                </StackPanel>
+                                <Label Content="Rol" Padding="0,8,0,3" Target="{Binding ElementName=RolPersonal}" />
+                                <ComboBox x:Name="RolPersonal" Height="34" SelectedIndex="0" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="Bibliotecario" />
+                                    <ComboBoxItem Content="Administrador" />
+                                </ComboBox>
+                                <WrapPanel Margin="0,11,0,0">
+                                    <Button x:Name="GuardarPersonal" Content="Crear cuenta" Style="{StaticResource Accion}" Click="GuardarPersonal_Click" />
+                                    <Button Content="Nueva cuenta" Margin="8,0,0,0" Style="{StaticResource Secundaria}" Click="NuevoPersonal_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <TextBlock x:Name="MensajePersonal" Grid.Row="2" Margin="0,9,0,0" TextWrapping="Wrap" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

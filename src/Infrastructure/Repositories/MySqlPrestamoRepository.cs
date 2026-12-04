@@ -103,7 +103,7 @@ namespace BibliotecaV2.Infrastructure.Repositories
             int colDev = reader.GetOrdinal("fecha_devolucion");
             return new Prestamo
             {
-                Id = Guid.Parse(reader.GetString("id")),
+                Id = reader.GetGuid("id"),
                 LibroId = reader.GetInt32("libro_id"),
                 UsuarioNombre = reader.GetString("usuario_nombre"),
                 FechaPrestamo = reader.GetDateTime("fecha_prestamo"),

@@ -9,14 +9,14 @@ namespace BibliotecaV2.Core.Entities
         // BCrypt hash — nunca se guarda la contraseña en texto plano
         public string PasswordHash { get; set; } = "";
 
-        public Rol Rol { get; set; } = Rol.Usuario;
+        public Rol Rol { get; set; } = Rol.SinAcceso;
 
         public DateTime FechaRegistro { get; set; }
 
         // Constructor vacío requerido por JsonSerializer
         public Usuario() { }
 
-        public Usuario(string nombre, string passwordHash, Rol rol = Rol.Usuario)
+        public Usuario(string nombre, string passwordHash, Rol rol = Rol.SinAcceso)
         {
             Nombre = nombre;
             PasswordHash = passwordHash;
